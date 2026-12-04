@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit approves a pull request once its own comments are resolved. That is
+# the review that satisfies the one-approval rule on main.
+reviews:
+  request_changes_workflow: true
