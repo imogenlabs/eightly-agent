@@ -79,6 +79,14 @@ jobs:
       # tag ever runs them.
       - name: Release tag resolver self-test
         run: scripts/release-tag.sh --self-test
+      # Every release's customer notes are in plain words, and the checker and
+      # the Discord announcer can each still catch what they are there for.
+      - name: Customer release notes are in plain words
+        run: python3 scripts/check-release-notes.py
+      - name: That notes check can actually fire
+        run: python3 scripts/check-release-notes.py --self-test
+      - name: The release announcer works against a fake Discord
+        run: python3 scripts/announce-release.py --self-test
       - name: Run tests
         run: go test ./... -count=1 -race -timeout 60s -coverprofile=coverage.out -covermode=atomic
       - name: Upload coverage

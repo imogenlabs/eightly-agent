@@ -1,4 +1,6 @@
 name: Release
+# The announcement workflow reads the tag from this name.
+run-name: Release ${{ github.event.inputs.version || github.ref_name }}
 
 on:
   push:
@@ -9,6 +11,16 @@ on:
         description: 'Version tag (e.g. v2.1.0)'
         required: true
         type: string
+
+# One lock per tag, shared with announce-release.yml ("release-Release <tag>";
+# the run's own name is "Release <tag>"): a re-run of a release and the
+# announcement of the same tag never run at the same time, so the body this
+# job reads and replaces cannot gain a receipt in between. queue: max keeps
+# every waiting run instead of cancelling one.
+concurrency:
+  group: release-${{ format('Release {0}', github.event.inputs.version || github.ref_name) }}
+  cancel-in-progress: false
+  queue: max
 
 # Write access only where the release is signed and published.
 permissions:
@@ -59,6 +71,13 @@ jobs:
           scripts/release-tag.sh resolve "$TAG" > resolved.txt
           cat resolved.txt
           cat resolved.txt >> "$GITHUB_OUTPUT"
+
+      # A tag with no customer notes, or notes in developer words, publishes
+      # nothing: the announcement posts these notes to the public channel.
+      - name: Customer release notes
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: python3 scripts/check-release-notes.py --tag "$TAG" > /dev/null
 
   build:
     name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
@@ -262,6 +281,35 @@ jobs:
             release/eightly-agent-*
             release/eightly-agent_*.deb
 
+      # A re-run of an existing release replaces its body. The Discord
+      # announcement (announce-release.yml) records itself in that body, so
+      # carry only those receipt lines (and the "state unknown" marker, until
+      # a person has checked the channel) over, or the next run posts again.
+      - name: Keep the announcement receipt
+        id: receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          OLD="$RUNNER_TEMP/existing-release.json"
+          # Publishing the release matters more than its bookkeeping: retry, and
+          # if the lookup still fails, publish and say so.
+          CODE="$(curl -sS --retry 3 --retry-all-errors -o "$OLD" -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" || true)"
+          case "$CODE" in
+            200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message ") or startswith("<!-- announcement state unknown"))' "$OLD")" ;;
+            404) RECEIPTS="" ;;
+            *) # Whether it was announced is now unknown. Say so in the body, and the
+               # announcement workflow will not post on its own for this tag.
+               RECEIPTS="<!-- announcement state unknown: check the announcements channel, then run announce-release.yml by hand if it was not posted -->"
+               echo "::warning::Could not read the existing $TAG release (HTTP $CODE), so its announcement receipt, if it has one, is not carried over. The release says so and will not be announced automatically; check the announcements channel, then run announce-release.yml by hand if it was not posted." ;;
+          esac
+          { echo 'lines<<RECEIPT_END'; printf '%s\n' "$RECEIPTS"; echo 'RECEIPT_END'; } >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
         with:
@@ -346,6 +394,8 @@ jobs:
             scoop bucket add eightly https://github.com/imogenlabs/scoop-eightly
             scoop install eightly-agent
             ```
+
+            ${{ steps.receipt.outputs.lines }}
           draft: false
           # From the parsed semver suffix: any -prerelease is a prerelease.
           prerelease: ${{ needs.resolve.outputs.prerelease == 'true' }}
