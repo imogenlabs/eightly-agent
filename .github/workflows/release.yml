@@ -302,8 +302,10 @@ jobs:
           case "$CODE" in
             200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message "))' "$OLD")" ;;
             404) RECEIPTS="" ;;
-            *) RECEIPTS=""
-               echo "::warning::Could not read the existing $TAG release (HTTP $CODE), so its announcement receipt, if it has one, is not carried over. If $TAG was already announced, look in the announcements channel before running its announcement again." ;;
+            *) # Whether it was announced is now unknown. Say so in the body, and the
+               # announcement workflow will not post on its own for this tag.
+               RECEIPTS="<!-- announcement state unknown: check the announcements channel, then run announce-release.yml by hand if it was not posted -->"
+               echo "::warning::Could not read the existing $TAG release (HTTP $CODE), so its announcement receipt, if it has one, is not carried over. The release says so and will not be announced automatically; check the announcements channel, then run announce-release.yml by hand if it was not posted." ;;
           esac
           { echo 'lines<<RECEIPT_END'; printf '%s\n' "$RECEIPTS"; echo 'RECEIPT_END'; } >> "$GITHUB_OUTPUT"
 

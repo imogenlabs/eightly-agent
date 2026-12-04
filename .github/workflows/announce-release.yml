@@ -105,6 +105,14 @@ jobs:
             echo "$TAG is a prerelease; prereleases are not announced to customers."
             exit 0
           fi
+          # A release published while its receipt could not be read says so in
+          # its body (release.yml). Whether it was announced is unknown, so an
+          # automatic run stays quiet; a person checks the channel and runs
+          # this workflow by hand.
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && jq -e '(.body // "") | contains("<!-- announcement state unknown")' "$OUT" >/dev/null; then
+            echo "::warning::$TAG was published when its announcement receipt could not be read, so whether it was announced is unknown. Not posting automatically. Look in the announcements channel, then run this workflow by hand with the tag if it was not posted."
+            exit 0
+          fi
           # One post per release. Each post leaves a receipt in the release's
           # body, naming the run that posted, so the release itself records
           # that it was announced, whatever run, re-run or attempt did it. A
