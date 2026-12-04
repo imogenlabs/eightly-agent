@@ -37,9 +37,10 @@ on:
 # Two runs for the same tag wait for each other, so the second sees the
 # first one's receipt and does not post again.
 concurrency:
-  # One lock per tag: a hand run and an automatic one wait for each other.
-  # The release run's own name is "Release <tag>".
-  group: announce-${{ inputs.tag && format('Release {0}', inputs.tag) || github.event.workflow_run.display_title }}
+  # One lock per tag, shared with release.yml ("release-Release <tag>"; the
+  # release run's own name is "Release <tag>"): a hand run, an automatic one
+  # and a re-run of the release itself all wait for each other.
+  group: release-${{ inputs.tag && format('Release {0}', inputs.tag) || github.event.workflow_run.display_title }}
   cancel-in-progress: false
   # Keep every waiting run, so a second hand-started re-announce is not
   # cancelled by a third (GitHub's default keeps only one pending run).

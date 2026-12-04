@@ -12,6 +12,16 @@ on:
         required: true
         type: string
 
+# One lock per tag, shared with announce-release.yml ("release-Release <tag>";
+# the run's own name is "Release <tag>"): a re-run of a release and the
+# announcement of the same tag never run at the same time, so the body this
+# job reads and replaces cannot gain a receipt in between. queue: max keeps
+# every waiting run instead of cancelling one.
+concurrency:
+  group: release-${{ format('Release {0}', github.event.inputs.version || github.ref_name) }}
+  cancel-in-progress: false
+  queue: max
+
 # Write access only where the release is signed and published.
 permissions:
   contents: read
@@ -282,15 +292,18 @@ jobs:
         run: |
           set -euo pipefail
           OLD="$RUNNER_TEMP/existing-release.json"
-          CODE="$(curl -sS -o "$OLD" -w '%{http_code}' \
+          # Publishing the release matters more than its bookkeeping: retry, and
+          # if the lookup still fails, publish and say so.
+          CODE="$(curl -sS --retry 3 --retry-all-errors -o "$OLD" -w '%{http_code}' \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" || true)"
           case "$CODE" in
             200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message "))' "$OLD")" ;;
             404) RECEIPTS="" ;;
-            *) echo "::error::Could not read the existing $TAG release (HTTP $CODE); not risking its announcement receipts."; exit 1 ;;
+            *) RECEIPTS=""
+               echo "::warning::Could not read the existing $TAG release (HTTP $CODE), so its announcement receipt, if it has one, is not carried over. If $TAG was already announced, look in the announcements channel before running its announcement again." ;;
           esac
           { echo 'lines<<RECEIPT_END'; printf '%s\n' "$RECEIPTS"; echo 'RECEIPT_END'; } >> "$GITHUB_OUTPUT"
 
