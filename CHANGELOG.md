@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-04
+
+### Security
+- The WebSocket console library (`gorilla/websocket`) is pinned to the upstream commit that fixes GO-2026-6278. Upstream has not tagged a release since v1.5.3, so this is a commit, not a version number; it moves to a numbered release when one appears.
+- `golang.org/x/net` is v0.63.0, which closes seven advisories in the version the library fix brought in (none were reachable from the agent).
+- Workflow tokens are limited to the permissions each workflow needs, and the docs build installs its packages by hash.
+
 ## [2.1.1] - 2026-11-20
 
 ### Security
@@ -208,7 +215,9 @@ Read [Upgrading to 2.1.0](docs/wiki/UPGRADING.md#upgrading-to-210) before you up
 - Non-root container execution
 - systemd sandboxing (ProtectSystem=strict, NoNewPrivileges)
 
-[Unreleased]: https://github.com/imogenlabs/eightly-agent/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/imogenlabs/eightly-agent/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/imogenlabs/eightly-agent/compare/v2.1.1...v2.1.2
+[2.1.1]: https://github.com/imogenlabs/eightly-agent/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/imogenlabs/eightly-agent/compare/v2.0.6...v2.1.0
 [2.0.6]: https://github.com/imogenlabs/eightly-agent/releases/tag/v2.0.6
 [2.0.5]: https://github.com/imogenlabs/eightly-agent/releases/tag/v2.0.5
