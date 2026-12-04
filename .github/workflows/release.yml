@@ -1,4 +1,6 @@
 name: Release
+# The announcement workflow reads the tag from this name.
+run-name: Release ${{ github.event.inputs.version || github.ref_name }}
 
 on:
   push:
@@ -59,6 +61,13 @@ jobs:
           scripts/release-tag.sh resolve "$TAG" > resolved.txt
           cat resolved.txt
           cat resolved.txt >> "$GITHUB_OUTPUT"
+
+      # A tag with no customer notes, or notes in developer words, publishes
+      # nothing: the announcement posts these notes to the public channel.
+      - name: Customer release notes
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: python3 scripts/check-release-notes.py --tag "$TAG" > /dev/null
 
   build:
     name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
