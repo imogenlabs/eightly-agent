@@ -6,7 +6,7 @@ run-name: Announce ${{ inputs.tag || github.event.workflow_run.display_title }}
 # Agent release, built from the release's customer notes
 # (docs/release-notes/<tag>.txt) by scripts/announce-release.py. Copied from
 # Eight.ly OS and the Eight.ly Backup Server (announce-release.yml); the notes
-# are described in docs/wiki/Development.md.
+# are described in https://wiki.eight.ly/guides/agent/development/.
 #
 # Its own workflow, never a step in release.yml: a Discord outage must not be
 # able to fail a release.
