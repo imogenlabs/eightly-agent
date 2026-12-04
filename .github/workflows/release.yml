@@ -283,7 +283,8 @@ jobs:
 
       # A re-run of an existing release replaces its body. The Discord
       # announcement (announce-release.yml) records itself in that body, so
-      # carry only those receipt lines over, or the next run posts again.
+      # carry only those receipt lines (and the "state unknown" marker, until
+      # a person has checked the channel) over, or the next run posts again.
       - name: Keep the announcement receipt
         id: receipt
         env:
@@ -300,7 +301,7 @@ jobs:
             -H 'X-GitHub-Api-Version: 2022-11-28' \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" || true)"
           case "$CODE" in
-            200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message "))' "$OLD")" ;;
+            200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message ") or startswith("<!-- announcement state unknown"))' "$OLD")" ;;
             404) RECEIPTS="" ;;
             *) # Whether it was announced is now unknown. Say so in the body, and the
                # announcement workflow will not post on its own for this tag.
