@@ -1,4 +1,0 @@
-# Direct docs dependencies. Regenerate the locked file after editing:
-#   uv pip compile requirements-docs.in --generate-hashes --universal --python-version 3.13 -o requirements-docs.txt
-mkdocs==1.6.1
-mkdocs-material==9.7.7

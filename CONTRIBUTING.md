@@ -54,14 +54,7 @@ Set `EIGHTLY_E2E_DOCKER_SOCKET` if the socket is not `/var/run/docker.sock` (or 
 
 ## Documentation
 
-The [GitHub wiki](https://github.com/imogenlabs/eightly-agent/wiki) is generated; edit `docs/wiki/` in this repository.
-
-The docs site is built from `docs/wiki` with MkDocs. Check a docs change the way CI does:
-
-```bash
-venv=$(mktemp -d) && python3.13 -m venv "$venv" && "$venv/bin/pip" install --require-hashes -r requirements-docs.txt
-"$venv/bin/mkdocs" build --strict
-```
+The agent's documentation lives in the Eight.ly wiki, at [wiki.eight.ly](https://wiki.eight.ly/guides/agent/). Edit the pages in [`imogenlabs/eightly-wiki`](https://github.com/imogenlabs/eightly-wiki) under `wiki/docs/guides/agent/`; this repository no longer keeps a copy. Change the wiki in the same round of work as the code that makes a page untrue.
 
 ## Commit Messages
 
