@@ -12,7 +12,7 @@ Put the agent on a Linux, macOS or Windows host. Its containers, logs, consoles 
 [![CI](https://img.shields.io/github/actions/workflow/status/imogenlabs/eightly-agent/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/imogenlabs/eightly-agent/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-18181b?style=flat-square)](LICENSE)
 
-**[Docs](https://imogenlabs.github.io/eightly-agent/)** · **[Install](https://imogenlabs.github.io/eightly-agent/Installation/)** · **[Releases](https://github.com/imogenlabs/eightly-agent/releases)** · **[Security](SECURITY.md)** · **[Eight.ly OS](https://eight.ly)**
+**[Docs](https://wiki.eight.ly/guides/agent/)** · **[Install](https://wiki.eight.ly/guides/agent/installation/)** · **[Releases](https://github.com/imogenlabs/eightly-agent/releases)** · **[Security](SECURITY.md)** · **[Eight.ly OS](https://eight.ly)**
 
 <br />
 
@@ -27,7 +27,7 @@ Put the agent on a Linux, macOS or Windows host. Its containers, logs, consoles 
 2. Run that command on the Docker host.
 3. The host appears in Eight.ly OS as online. Pick it from the environment list and work with its containers.
 
-The full walkthrough, with what each part of the command does, is in [Connect to Eight.ly OS](https://imogenlabs.github.io/eightly-agent/Installation/#connect-to-eightly-os).
+The full walkthrough, with what each part of the command does, is in [Connect to Eight.ly OS](https://wiki.eight.ly/guides/agent/installation/#connect-to-eightly-os).
 
 ## Install
 
@@ -35,25 +35,25 @@ The command from Eight.ly OS runs the container image. Every other way to instal
 
 | | Platform | |
 |:--|:--|:--|
-| **Container** | Linux | `ghcr.io/imogenlabs/eightly-agent` · [Docker](https://imogenlabs.github.io/eightly-agent/Installation/#docker) · [Compose](https://imogenlabs.github.io/eightly-agent/Installation/#docker-compose-recommended) |
-| **Homebrew** | macOS, Linux | `brew install imogenlabs/tap/eightly-agent` · [guide](https://imogenlabs.github.io/eightly-agent/Installation/#homebrew-macos-linux) |
-| **Scoop** | Windows | `scoop bucket add eightly https://github.com/imogenlabs/scoop-eightly` then `scoop install eightly-agent` · [guide](https://imogenlabs.github.io/eightly-agent/Installation/#scoop-windows) |
-| **Packages** | Debian, Ubuntu, RHEL, Fedora | `.deb` and `.rpm` on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest), with a hardened [systemd unit](https://imogenlabs.github.io/eightly-agent/Installation/#systemd-service) |
-| **Windows service** | Windows | `.exe` on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest) · [guide](https://imogenlabs.github.io/eightly-agent/Installation/#windows-service) |
-| **Binary** | Linux, macOS, Windows | Six builds on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest) · [guide](https://imogenlabs.github.io/eightly-agent/Installation/#binary-download) |
+| **Container** | Linux | `ghcr.io/imogenlabs/eightly-agent` · [Docker](https://wiki.eight.ly/guides/agent/installation/#docker) · [Compose](https://wiki.eight.ly/guides/agent/installation/#docker-compose-recommended) |
+| **Homebrew** | macOS, Linux | `brew install imogenlabs/tap/eightly-agent` · [guide](https://wiki.eight.ly/guides/agent/installation/#homebrew-macos-linux) |
+| **Scoop** | Windows | `scoop bucket add eightly https://github.com/imogenlabs/scoop-eightly` then `scoop install eightly-agent` · [guide](https://wiki.eight.ly/guides/agent/installation/#scoop-windows) |
+| **Packages** | Debian, Ubuntu, RHEL, Fedora | `.deb` and `.rpm` on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest), with a hardened [systemd unit](https://wiki.eight.ly/guides/agent/installation/#systemd-service) |
+| **Windows service** | Windows | `.exe` on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest) · [guide](https://wiki.eight.ly/guides/agent/installation/#windows-service) |
+| **Binary** | Linux, macOS, Windows | Six builds on [Releases](https://github.com/imogenlabs/eightly-agent/releases/latest) · [guide](https://wiki.eight.ly/guides/agent/installation/#binary-download) |
 
-Images are built for amd64, arm64 and arm v7. Before updating, read [Upgrading](https://imogenlabs.github.io/eightly-agent/UPGRADING/). To remove the agent, see [Uninstall](https://imogenlabs.github.io/eightly-agent/Installation/#uninstall).
+Images are built for amd64, arm64 and arm v7. Before updating, read [Upgrading](https://wiki.eight.ly/guides/agent/upgrading/). To remove the agent, see [Uninstall](https://wiki.eight.ly/guides/agent/installation/#uninstall).
 
 ## What it does
 
 | | |
 |:--|:--|
-| **Containers** | Start and stop containers; create and remove containers, images, networks and volumes through a checked [Docker API proxy](https://imogenlabs.github.io/eightly-agent/API-Reference/) |
-| **Console** | Attach to a container or open a shell in it over a [WebSocket console](https://imogenlabs.github.io/eightly-agent/WebSocket-Console/) |
-| **Files** | List, upload, download, rename and delete files in Docker volumes with the [file browser](https://imogenlabs.github.io/eightly-agent/File-Browser/) |
+| **Containers** | Start and stop containers; create and remove containers, images, networks and volumes through a checked [Docker API proxy](https://wiki.eight.ly/guides/agent/api-reference/) |
+| **Console** | Attach to a container or open a shell in it over a [WebSocket console](https://wiki.eight.ly/guides/agent/websocket-console/) |
+| **Files** | List, upload, download, rename and delete files in Docker volumes with the [file browser](https://wiki.eight.ly/guides/agent/file-browser/) |
 | **Host details** | Reports disk and PCI device counts and total disk size to Eight.ly OS |
-| **Stays connected** | [Registers](https://imogenlabs.github.io/eightly-agent/Registration-and-Heartbeat/) with a one-time token, then sends a heartbeat every 30 seconds |
-| **Metrics** | Optional Prometheus endpoint, off by default ([configuration](https://imogenlabs.github.io/eightly-agent/Configuration/)) |
+| **Stays connected** | [Registers](https://wiki.eight.ly/guides/agent/registration-and-heartbeat/) with a one-time token, then sends a heartbeat every 30 seconds |
+| **Metrics** | Optional Prometheus endpoint, off by default ([configuration](https://wiki.eight.ly/guides/agent/configuration/)) |
 
 <table>
 <tr>
@@ -66,23 +66,23 @@ Images are built for amd64, arm64 and arm v7. Before updating, read [Upgrading](
 
 The agent sits in front of the Docker socket, so it is built to refuse what would hand over the host:
 
-- **Signed requests only.** Every protected call needs a token signed with the shared secret that names this agent and expires within 30 days. Only the health and version probes are open. [Authentication](https://imogenlabs.github.io/eightly-agent/Authentication/)
-- **An allow-list, not a pass-through.** Only listed Docker endpoints are forwarded. A container cannot be created with privileged mode, host namespaces, host devices or extra capabilities. [Allowed endpoints](https://imogenlabs.github.io/eightly-agent/API-Reference/#allowed-docker-endpoints)
-- **Host folders are opt-in.** Containers use named volumes until you name the host folders they may bind with `--allowed-bind-roots`. [Configuration](https://imogenlabs.github.io/eightly-agent/Configuration/)
-- **Encrypted, and pinned.** The agent serves TLS and pins the Eight.ly OS server's key the first time it connects. [TLS](https://imogenlabs.github.io/eightly-agent/TLS/)
+- **Signed requests only.** Every protected call needs a token signed with the shared secret that names this agent and expires within 30 days. Only the health and version probes are open. [Authentication](https://wiki.eight.ly/guides/agent/authentication/)
+- **An allow-list, not a pass-through.** Only listed Docker endpoints are forwarded. A container cannot be created with privileged mode, host namespaces, host devices or extra capabilities. [Allowed endpoints](https://wiki.eight.ly/guides/agent/api-reference/#allowed-docker-endpoints)
+- **Host folders are opt-in.** Containers use named volumes until you name the host folders they may bind with `--allowed-bind-roots`. [Configuration](https://wiki.eight.ly/guides/agent/configuration/)
+- **Encrypted, and pinned.** The agent serves TLS and pins the Eight.ly OS server's key the first time it connects. [TLS](https://wiki.eight.ly/guides/agent/tls/)
 - **It protects itself.** Its own container cannot be stopped, restarted or removed through it. Its state and key cannot be mounted or read through it.
 
-Keep port 9001 on a private network or VPN, never on the public internet. The full trust model, and what to do if the secret leaks, is in the [security model](https://imogenlabs.github.io/eightly-agent/Security-Model/). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Keep port 9001 on a private network or VPN, never on the public internet. The full trust model, and what to do if the secret leaks, is in the [security model](https://wiki.eight.ly/guides/agent/security-model/). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Reference
 
 | | |
 |:--|:--|
-| [Configuration](https://imogenlabs.github.io/eightly-agent/Configuration/) | Every flag and environment variable, with defaults |
-| [API reference](https://imogenlabs.github.io/eightly-agent/API-Reference/) | Endpoints, the Docker allow-list, error answers |
-| [Architecture](https://imogenlabs.github.io/eightly-agent/Architecture/) | How a request travels from Eight.ly OS to the Docker socket |
-| [Verifying releases](https://imogenlabs.github.io/eightly-agent/Verifying-Releases/) | Checksums, signatures, build provenance and the SBOM |
-| [Troubleshooting](https://imogenlabs.github.io/eightly-agent/Troubleshooting/) | Symptoms, causes and fixes |
+| [Configuration](https://wiki.eight.ly/guides/agent/configuration/) | Every flag and environment variable, with defaults |
+| [API reference](https://wiki.eight.ly/guides/agent/api-reference/) | Endpoints, the Docker allow-list, error answers |
+| [Architecture](https://wiki.eight.ly/guides/agent/architecture/) | How a request travels from Eight.ly OS to the Docker socket |
+| [Verifying releases](https://wiki.eight.ly/guides/agent/verifying-releases/) | Checksums, signatures, build provenance and the SBOM |
+| [Troubleshooting](https://wiki.eight.ly/guides/agent/troubleshooting/) | Symptoms, causes and fixes |
 | [Changelog](CHANGELOG.md) | What changed in each release |
 
 ## Build from source
@@ -93,7 +93,7 @@ cd eightly-agent
 make build        # the binary lands in build/eightly-agent
 ```
 
-Go 1.26.4 or newer. Targets, cross-compiling and the test suites are in [Build from source](https://imogenlabs.github.io/eightly-agent/Installation/#build-from-source) and [Development](https://imogenlabs.github.io/eightly-agent/Development/).
+Go 1.26.4 or newer. Targets, cross-compiling and the test suites are in [Build from source](https://wiki.eight.ly/guides/agent/installation/#build-from-source) and [Development](https://wiki.eight.ly/guides/agent/development/).
 
 ## License
 
