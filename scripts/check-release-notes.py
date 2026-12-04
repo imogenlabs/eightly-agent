@@ -40,6 +40,17 @@ DEVELOPER_WORDS = re.compile(
     re.IGNORECASE)
 DEVELOPER_CAPS = re.compile(r"\b(CI|PR|API)\b")
 GENERATED_SHAPE = re.compile(r"\sby\s+@[\w.-]+|https?://")
+# A hash has letters and digits; a plain number such as 1048576 is not one.
+COMMIT_HASH = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
+
+
+def developer_words_in(text):
+    """The developer words in text. A "test build" warns customers about a
+    candidate release; it is not a unit test. The release gate and the
+    announcer both use this, so a note one accepts the other can post."""
+    plain = re.sub(r"\btest build\b", "", text, flags=re.IGNORECASE)
+    return sorted({m.group(0) for m in DEVELOPER_WORDS.finditer(plain)} |
+                  {m.group(0) for m in DEVELOPER_CAPS.finditer(text)})
 
 
 def note_lines(text):
@@ -65,12 +76,12 @@ def problems_in(text):
         keys = [k.group(0) for k in TICKET_KEY.finditer(note) if k.group("project") not in NOT_TICKETS]
         if keys:
             found.append((n, line, "ticket key " + ", ".join(keys)))
-        # A "test build" warns customers about a candidate; it is not a unit test.
-        developer_text = re.sub(r"\btest build\b", "", note, flags=re.IGNORECASE)
-        words = sorted({m.group(0) for m in DEVELOPER_WORDS.finditer(developer_text)} |
-                       {m.group(0) for m in DEVELOPER_CAPS.finditer(note)})
+        words = developer_words_in(note)
         if words:
             found.append((n, line, "developer words: " + ", ".join(words)))
+        hashes = COMMIT_HASH.findall(note)
+        if hashes:
+            found.append((n, line, "commit hash " + ", ".join(hashes)))
         if GENERATED_SHAPE.search(note):
             found.append((n, line, "an author or link, the shape of a generated note"))
     if not notes:
@@ -87,11 +98,11 @@ def body_section(text):
 def self_test():
     """Fire the rules at notes this repository's releases were given, and at notes that must pass."""
     shipped = [
-        "fix: EA-209 claim a finishing session under the manager lock",
-        "fix: EA-211 finish cloud copies an interrupted upload left incomplete",
-        "feat: EA-212 save a recovery key and restore a new server from the cloud copy",
-        "ci: EA-195 make the workflows safe for a public repository",
-        "refactor: EA-196 use the repository's own module path",
+        "fix: EA-65 build with Go 1.26.11 to close GO-2026-6859",
+        "ci: EA-67 scope workflow GITHUB_TOKEN to least privilege",
+        "docs: EA-40 move the README's reference sections into the docs",
+        "fix: EA-69 pin gorilla/websocket to the fix for GO-2026-6278",
+        "ci: EA-71 announce every release in the Imogen Labs Discord channel",
     ]
     bad = 0
     cases = 0
@@ -107,16 +118,21 @@ def self_test():
     for line in shipped:
         expect("a pull request title: " + line, "- " + line + "\n", True)
     # With the key stripped, the developer words must still be caught.
-    expect("a title with its key stripped", "- make the workflows safe for a public repository\n", True)
-    expect("a title with its key stripped", "- claim a finishing session under the manager lock, with a mutex\n", True)
+    expect("a title with its key stripped", "- scope workflow tokens to least privilege\n", True)
+    expect("a title with its key stripped", "- pin the library, and add a mutex around the handler\n", True)
     expect("a generated line",
            "- Clear five alerts by @smashingtags in https://github.com/x/y/pull/1\n", True)
     expect("a note in capitals CI", "- Faster CI for everyone\n", True)
-    expect("a line without the dash", "Backups land again\n", True)
+    expect("a line without the dash", "Consoles open again\n", True)
+    expect("a commit hash", "- Includes revision 0123456789abcdef0123456789abcdef01234567.\n", True)
+    expect("a short commit hash", "- Built from d67f418.\n", True)
+    expect("a plain number is not a hash", "- Volumes with 1048576 files list quickly.\n", False)
+    expect("a test build is not a developer word", "- Warns before installing a test build.\n", False)
+    expect("a published advisory number is not a ticket key", "- Fixes a weakness (GO-2026-6278).\n", False)
     expect("comments only", "# notes for v9.9.9\n\n", True)
     good = ("# Customer notes for v9.9.9\n"
-            "- Save a recovery key and rebuild a new server from its cloud copy if the original is lost.\n"
-            "- Folders given through a link, such as /etc on a Mac, are backed up with all their files.\n"
+            "- The console keeps working when a host restarts the container it is attached to.\n"
+            "- Installs under the app data folder are checked before a container is created.\n"
             "- Downloads are checked against their SHA-256 sums.\n")
     expect("plain notes", good, False)
 

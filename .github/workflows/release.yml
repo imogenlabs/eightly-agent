@@ -271,6 +271,29 @@ jobs:
             release/eightly-agent-*
             release/eightly-agent_*.deb
 
+      # A re-run of an existing release replaces its body. The Discord
+      # announcement (announce-release.yml) records itself in that body, so
+      # carry only those receipt lines over, or the next run posts again.
+      - name: Keep the announcement receipt
+        id: receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          OLD="$RUNNER_TEMP/existing-release.json"
+          CODE="$(curl -sS -o "$OLD" -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")"
+          case "$CODE" in
+            200) RECEIPTS="$(jq -r '(.body // "") | split("\n")[] | select(startswith("<!-- announced in Discord: message "))' "$OLD")" ;;
+            404) RECEIPTS="" ;;
+            *) echo "::error::Could not read the existing $TAG release (HTTP $CODE); not risking its announcement receipts."; exit 1 ;;
+          esac
+          { echo 'lines<<RECEIPT_END'; printf '%s\n' "$RECEIPTS"; echo 'RECEIPT_END'; } >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
         with:
@@ -355,6 +378,8 @@ jobs:
             scoop bucket add eightly https://github.com/imogenlabs/scoop-eightly
             scoop install eightly-agent
             ```
+
+            ${{ steps.receipt.outputs.lines }}
           draft: false
           # From the parsed semver suffix: any -prerelease is a prerelease.
           prerelease: ${{ needs.resolve.outputs.prerelease == 'true' }}

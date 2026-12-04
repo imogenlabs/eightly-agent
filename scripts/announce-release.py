@@ -30,12 +30,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECRET = "DISCORD_IMOGENLABS_WEBHOOK"
+WEBHOOK_SETTING = "DISCORD_IMOGENLABS_WEBHOOK"
 REPO = "imogenlabs/eightly-agent"
 GUIDE_URL = "https://imogenlabs.github.io/eightly-agent/"
 STABLE_TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
-# A hash has letters and digits; a plain number such as 1048576 is not one.
-COMMIT_HASH = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
+NOTES_URL = "https://github.com/" + REPO + "/blob/main/docs/release-notes/{tag}.txt"
 DISCORD_LIMIT = 2000
 
 
@@ -49,6 +48,7 @@ def notes_checker():
 
 
 def compose(tag, notes):
+    notes_url = NOTES_URL.format(tag=tag)
     head = f"**Eight.ly Agent {tag} is out.**\n\nWhat changed:\n"
     tail = (f"\n\nUpdate the agent on each of your hosts. "
             f"Install and upgrade guide: {GUIDE_URL}")
@@ -58,7 +58,7 @@ def compose(tag, notes):
     for keep in range(len(lines), -1, -1):
         body = lines[:keep]
         if keep < len(lines):
-            body = body + [f"- And {len(lines) - keep} more, listed in the release notes."]
+            body = body + [f"- And {len(lines) - keep} more: {notes_url}"]
         text = head + "\n".join(body) + tail
         if len(text) <= DISCORD_LIMIT:
             return text
@@ -67,12 +67,12 @@ def compose(tag, notes):
 
 def message_problems(text, checker):
     """Anything in the message a customer should not read."""
-    words = text.replace(GUIDE_URL, "")
+    # The two links are ours and are checked by being constants, not by words.
+    words = re.sub(r"https?://\S+", "", text)
     found = [k.group(0) for k in checker.TICKET_KEY.finditer(words)
              if k.group("project") not in checker.NOT_TICKETS]
-    found += COMMIT_HASH.findall(words)
-    found += [m.group(0) for m in checker.DEVELOPER_WORDS.finditer(words)]
-    found += [m.group(0) for m in checker.DEVELOPER_CAPS.finditer(words)]
+    found += checker.COMMIT_HASH.findall(words)
+    found += checker.developer_words_in(words)
     return sorted(set(found))
 
 
@@ -128,7 +128,7 @@ def main(argv):
 
     url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not url and not args.print_only:
-        print(f"::error::{args.tag} was NOT announced: the {SECRET} secret is not set on "
+        print(f"::error::{args.tag} was NOT announced: the {WEBHOOK_SETTING} secret is not set on "
               f"{REPO}. Create a webhook in the Imogen Labs announcements channel, add it as "
               f"that repository secret, then run the 'Announce release' workflow with this tag.",
               file=sys.stderr)
@@ -143,10 +143,18 @@ def main(argv):
         return 0
 
     status, detail = post(url, message)
+    if status == 0:
+        # No answer is not a refusal: Discord may have saved the message and
+        # the confirmation been lost. A blind re-run would post it twice.
+        print(f"::error::{args.tag} may or may not have been announced: Discord did not answer "
+              f"({detail}). Look in the announcements channel before running this again. If the "
+              f"message is there, add <!-- announced in Discord: message ID --> to the {args.tag} "
+              f"release body by hand; if it is not, run the workflow again.", file=sys.stderr)
+        return 1
     if not 200 <= status < 300:
         print(f"::error::{args.tag} was NOT announced: Discord answered "
               f"{status or 'nothing'} ({detail}). The webhook may have been deleted; "
-              f"check the {SECRET} secret.", file=sys.stderr)
+              f"check the {WEBHOOK_SETTING} secret.", file=sys.stderr)
         return 1
     print(f"Announced {args.tag} in the Imogen Labs announcements channel (message {detail}).")
     # The workflow reads this line to write the receipt into the release.
@@ -182,6 +190,7 @@ def self_test():
     Path(notes, "v9.9.9.txt").write_text(good, encoding="utf-8")
     Path(notes, "v9.9.9-rc1.txt").write_text(good, encoding="utf-8")
     Path(notes, "v9.9.8.txt").write_text("- EA-195: wire the release announcer\n", encoding="utf-8")
+    Path(notes, "v9.9.5.txt").write_text("- Warns before installing a test build.\n", encoding="utf-8")
     long_note = "- " + "The agent keeps answering while it restarts after an update. " * 6 + "\n"
     Path(notes, "v9.9.7.txt").write_text(long_note * 12, encoding="utf-8")
 
@@ -207,7 +216,7 @@ def self_test():
 
     for label, webhook in (("no secret", None), ("an empty secret", ""), ("a blank secret", "  ")):
         p, seen = run("v9.9.9", webhook)
-        expect(label, p.returncode != 0 and SECRET in p.stderr and "NOT announced" in p.stderr
+        expect(label, p.returncode != 0 and WEBHOOK_SETTING in p.stderr and "NOT announced" in p.stderr
                and not seen, f"exit {p.returncode}, {len(seen)} posts, stderr {p.stderr!r}")
 
     p, seen = run("v9.9.9", hook)
@@ -254,10 +263,18 @@ def self_test():
     p, seen = run("v9.9.9", hook, status=404)
     expect("a deleted webhook goes red", p.returncode != 0 and "404" in p.stderr
            and hook not in p.stderr, f"exit {p.returncode}, {p.stderr!r}")
+    p, seen = run("v9.9.5", hook)
+    expect("a note the release gate accepts can be announced", p.returncode == 0 and len(seen) == 1,
+           f"exit {p.returncode}, {len(seen)} posts, {p.stderr!r}")
+    dead = "http://127.0.0.1:1/api/webhooks/1/token"
+    p, seen = run("v9.9.9", dead)
+    expect("no answer from Discord is reported as uncertain, not as a refusal",
+           p.returncode != 0 and "may or may not have been announced" in p.stderr
+           and dead not in p.stdout + p.stderr, f"exit {p.returncode}, {p.stderr!r}")
     p, seen = run("v9.9.7", hook)
     content = seen[0][1]["content"] if seen else ""
     expect("long notes fit one post and say what was left out",
-           p.returncode == 0 and 0 < len(content) <= DISCORD_LIMIT and "more, listed" in content,
+           p.returncode == 0 and 0 < len(content) <= DISCORD_LIMIT and "more: " + NOTES_URL.format(tag="v9.9.7") in content,
            f"exit {p.returncode}, length {len(content)}")
 
     server.shutdown()
