@@ -6,7 +6,9 @@ toolchain go1.26.11
 
 require (
 	github.com/Microsoft/go-winio v0.6.4
-	github.com/gorilla/websocket v1.5.3
+	// Pinned to the commit that fixes GO-2026-6278. Upstream has not tagged it since
+	// v1.5.3 (Jun 2024). Swap for a numbered release when one appears.
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/prometheus/client_golang v1.25.0
 	github.com/rs/zerolog v1.35.1
 	golang.org/x/sys v0.50.0
@@ -21,5 +23,6 @@ require (
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/common v0.72.0 // indirect
 	github.com/prometheus/procfs v0.22.0 // indirect
+	golang.org/x/net v0.59.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
