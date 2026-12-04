@@ -59,8 +59,8 @@ The [GitHub wiki](https://github.com/imogenlabs/eightly-agent/wiki) is generated
 The docs site is built from `docs/wiki` with MkDocs. Check a docs change the way CI does:
 
 ```bash
-python3 -m venv /tmp/docsvenv && /tmp/docsvenv/bin/pip install -r requirements-docs.txt
-/tmp/docsvenv/bin/mkdocs build --strict
+venv=$(mktemp -d) && python3.13 -m venv "$venv" && "$venv/bin/pip" install --require-hashes -r requirements-docs.txt
+"$venv/bin/mkdocs" build --strict
 ```
 
 ## Commit Messages
