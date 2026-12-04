@@ -7,7 +7,7 @@ the release announcement would post them to customers.
 
 The notes are written for each release in docs/release-notes/<tag>.txt: one
 "- " line per change a customer can notice, in the words a customer uses.
-Lines starting with # are comments. See docs/wiki/Development.md.
+Lines starting with # are comments. See https://wiki.eight.ly/guides/agent/development/.
 
     check-release-notes.py              check every notes file in the tree
     check-release-notes.py --tag vX     check vX's file and print the
@@ -166,7 +166,7 @@ def main(argv):
         path = os.path.join(NOTES_DIR, tag + ".txt")
         if not tag or not os.path.isfile(path):
             print(f"::error::{path} does not exist. A release cannot be cut until its customer notes "
-                  "are written; see docs/wiki/Development.md.", file=sys.stderr)
+                  "are written; see https://wiki.eight.ly/guides/agent/development/.", file=sys.stderr)
             return 1
         text = open(path, encoding="utf-8").read()
         found = problems_in(text)
