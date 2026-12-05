@@ -47,7 +47,7 @@ A host that stays offline almost always has one of these two paths blocked. Keep
 
 ### Requirements
 
-Docker running on the host: Docker Engine on Linux, Docker Desktop on macOS and Windows. The [file browser](https://wiki.eight.ly/guides/agent/file-browser/) needs to see Docker's volumes folder; Docker Desktop keeps it inside a virtual machine, so there the browser stays off unless `--volumes-path` points at the folder.
+Docker running on the host: Docker Engine on Linux, Docker Desktop on macOS and Windows. The agent talks to the socket at `/var/run/docker.sock` unless you point it elsewhere with `--socket`. Rootless Docker and Podman have not been tested. The [file browser](https://wiki.eight.ly/guides/agent/file-browser/) needs to see Docker's volumes folder; Docker Desktop keeps it inside a virtual machine, so there the browser stays off unless `--volumes-path` points at the folder.
 
 ## Install
 
