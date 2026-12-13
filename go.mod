@@ -2,7 +2,7 @@ module github.com/imogenlabs/eightly-agent
 
 go 1.26.4
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/Microsoft/go-winio v0.6.4
@@ -23,6 +23,6 @@ require (
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/common v0.72.0 // indirect
 	github.com/prometheus/procfs v0.22.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
