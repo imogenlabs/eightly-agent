@@ -3,7 +3,6 @@ release/
 /agent
 /eightly-agent
 /eightly-agent.exe
-CLAUDE.md
 .env
 
 # Code review artifacts
