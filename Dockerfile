@@ -15,7 +15,7 @@ RUN export GOARM="${TARGETVARIANT#v}" && \
 # The agent runs as uid 1000 in a group with GID 999, the usual docker group on
 # Debian and Ubuntu. Hosts differ, so a host whose socket has another group
 # needs `--group-add "$(stat -c %g /var/run/docker.sock)"` (compose: DOCKER_GID).
-FROM alpine:3.23@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk add --no-cache ca-certificates tzdata tini && \
     if ! awk -F: '$3==999' /etc/group | grep -q .; then addgroup -g 999 docker; fi && \
     DOCKER_GRP="$(awk -F: '$3==999{print $1; exit}' /etc/group)" && \
